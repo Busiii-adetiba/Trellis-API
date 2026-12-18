@@ -7,7 +7,7 @@ import {
   ManyToOne,
   JoinColumn,
 } from "typeorm";
-import { Portfolio } from "src/investment/portfolio/entities/portfolio.entity";
+import { Portfolio } from "./portfolio.entity";
 
 /** Immutable, complete allocation versions; omitted assets are removed on replacement. */
 @Entity("target_allocation_versions")
