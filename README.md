@@ -128,9 +128,16 @@ See examples for complete integration patterns.
    npm install
 
 3. Configure environment
-   Copy `.env.example` → `.env` and populate provider keys, wallet credentials, DB connection, and runtime flags.
+   Copy `.env.example` → `.env` and populate provider keys, wallet credentials, DB connection, and runtime flags. This is the single environment template for local and production deployments. Optional settings are grouped and commented; uncomment only those you use. For production, set `NODE_ENV=production`, use managed service URLs, and supply unique secrets through your deployment secret manager. Run `npm run env:check` to verify that application settings remain documented.
 
    **⚠️ SECURITY:** Never commit `.env` files. Use `.env.example` for templates only.
+
+   Docker Compose can also start without `.env`. Its PostgreSQL user, password,
+   database, and API URL share local development defaults. Existing PostgreSQL
+   volumes keep their original users and databases; update the variables or
+   recreate a disposable local volume when switching defaults. The production
+   image is available with the `production` Compose profile and requires real
+   deployment credentials.
 
 4. Run locally (development)
    npm run start:dev
@@ -166,7 +173,7 @@ Notes:
 
 6. Useful commands
    - Nest CLI: `npx nest start` / `npx nest build`
-   - Lint: `npm run lint`
+   - Lint & format: `npm run lint` (check only) / `npm run lint:fix` (auto-fix) / `npm run format:check`
    - Tests: `npm run test` / `npm run test:watch`
    - Simulate: `npm run simulate` (local replay & sandbox mode)
    - Security audit: `npm audit`
@@ -375,14 +382,18 @@ Every markdown document in this repository, grouped by topic:
 ### Project
 
 - [CHANGELOG.md](CHANGELOG.md) - Notable changes to the project by release
-- [PROJECT_STATUS.md](PROJECT_STATUS.md) - Point-in-time report on module completeness and outstanding work
-- [ROADMAP.md](ROADMAP.md) - Planned direction for the off-chain services suite
-- [TODO.md](TODO.md) - Open implementation tasks
+- [docs/planning/PROJECT_STATUS.md](docs/planning/PROJECT_STATUS.md) - Point-in-time report on module completeness and outstanding work
+- [docs/ROADMAP.md](docs/ROADMAP.md) - Planned direction for the off-chain services suite
+- [docs/planning/TODO.md](docs/planning/TODO.md) - Open implementation tasks
 - [CONTRIBUTING.md](CONTRIBUTING.md) - How to propose changes and submit pull requests
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) - Community standards for participation
-- [MODULE_REVIEW_CHECKLIST.md](MODULE_REVIEW_CHECKLIST.md) - Checklist maintainers use when reviewing a new pluggable module
-- [WAVE_ISSUES.md](WAVE_ISSUES.md) - Wave Program issue set for this repository
-- [GITHUB_ISSUES_BOOTSTRAP.md](GITHUB_ISSUES_BOOTSTRAP.md) - Starter "good first issue" templates for growing contributor activity
+- [docs/MODULE_REVIEW_CHECKLIST.md](docs/MODULE_REVIEW_CHECKLIST.md) - Checklist maintainers use when reviewing a new pluggable module
+- [docs/planning/WAVE_ISSUES.md](docs/planning/WAVE_ISSUES.md) - Wave Program issue set for this repository
+- [docs/planning/GITHUB_ISSUES_BOOTSTRAP.md](docs/planning/GITHUB_ISSUES_BOOTSTRAP.md) - Starter "good first issue" templates for growing contributor activity
+- [docs/planning/ISSUE_1_CORRELATION_IDS.md](docs/planning/ISSUE_1_CORRELATION_IDS.md) - Implementation summary for end-to-end request correlation IDs
+- [docs/planning/ISSUE_2_FALLBACK_RECOVERY.md](docs/planning/ISSUE_2_FALLBACK_RECOVERY.md) - Implementation summary for dependency outage fallback and recovery UX
+- [docs/planning/ISSUE_3_ORPHAN_REPAIR.md](docs/planning/ISSUE_3_ORPHAN_REPAIR.md) - Implementation summary for resumable orphan-repair with checkpoints
+- [docs/planning/ISSUE_4_WORKER_CONCURRENCY.md](docs/planning/ISSUE_4_WORKER_CONCURRENCY.md) - Implementation summary for bounded worker concurrency with backpressure
 
 ### API & Integration
 
@@ -415,12 +426,24 @@ Every markdown document in this repository, grouped by topic:
 - [docs/DETERMINISTIC_REPLAY.md](docs/DETERMINISTIC_REPLAY.md) - Deterministic schedule replay and exhaustive interleaving tests for concurrent writes and retries
 - [docs/EVIDENCE_VERIFICATION.md](docs/EVIDENCE_VERIFICATION.md) - Ed25519 verification, key trust and replay protection for imported external evidence
 - [docs/REPAIR_JOB.md](docs/REPAIR_JOB.md) - Resumable, rollback-capable repair job for orphaned and inconsistent records
-- [PROFILING.md](PROFILING.md) - Performance monitoring and profiling documentation
-- [src/observability/PROFILING_GUIDE.md](src/observability/PROFILING_GUIDE.md) - Guide to using the built-in profiling tools
+- [docs/PROFILING.md](docs/PROFILING.md) - Performance monitoring and profiling documentation
+- [docs/observability/PROFILING_GUIDE.md](docs/observability/PROFILING_GUIDE.md) - Guide to using the built-in profiling tools
+- [docs/monitoring/DEPLOYMENT_ROLLBACK_QUICKSTART.md](docs/monitoring/DEPLOYMENT_ROLLBACK_QUICKSTART.md) - Quick-start guide for deployment rollback verification
+- [docs/synthetic-monitoring/CRITICAL_WORKFLOWS.md](docs/synthetic-monitoring/CRITICAL_WORKFLOWS.md) - Quick-start guide for synthetic monitoring critical workflows
+
+### Rate Limiting & Shared Modules
+
+- [docs/rate-limiting/ADAPTIVE_TOKEN_BUCKET.md](docs/rate-limiting/ADAPTIVE_TOKEN_BUCKET.md) - Adaptive token bucket rate-limiting architecture and design
+- [docs/rate-limiting/CONTRACTS_MIGRATION.md](docs/rate-limiting/CONTRACTS_MIGRATION.md) - Adaptive token bucket contract preservation and migration guide
+- [docs/rate-limiting/README_ADAPTIVE.md](docs/rate-limiting/README_ADAPTIVE.md) - Adaptive token bucket implementation summary and quick reference
+- [docs/rate-limiting/VERIFICATION.md](docs/rate-limiting/VERIFICATION.md) - Adaptive token bucket verification and validation notes
+- [docs/rate-limiting/IMPLEMENTATION_CHECKLIST.md](docs/rate-limiting/IMPLEMENTATION_CHECKLIST.md) - Adaptive token bucket implementation completion checklist
+- [docs/filters/PROBLEM_DETAILS_FILTER.md](docs/filters/PROBLEM_DETAILS_FILTER.md) - Quick-start guide for the Problem Details exception filter
+- [docs/ownership/OWNERSHIP_TRANSFER_QUICKSTART.md](docs/ownership/OWNERSHIP_TRANSFER_QUICKSTART.md) - Quick-start guide for the ownership transfer service
 
 ### Modules
 
-- [src/payments/README.md](src/payments/README.md) - Plugin architecture for payment processor backends
+- [docs/payments/README.md](docs/payments/README.md) - Plugin architecture for payment processor backends
 - [modules/example-grant-module/README.md](modules/example-grant-module/README.md) - Minimal runtime-safe example of a registry module
 
 ## Contributing

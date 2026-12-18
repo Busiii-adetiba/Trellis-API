@@ -159,7 +159,9 @@ export class BillingService {
   private readonly usage = new Map<string, UsageRecord[]>();
   private readonly idempotencyKeys = new Map<string, UsageRecord>();
 
-  constructor(@Optional() private readonly clock: () => Date = () => new Date()) {}
+  constructor(
+    @Optional() private readonly clock: () => Date = () => new Date(),
+  ) {}
 
   getPlans(): BillingPlan[] {
     return PLANS.map((plan) => ({ ...plan }));
@@ -306,8 +308,11 @@ export class BillingService {
     const idempotencyKey = input.idempotencyKey
       ? `${accountId}:${input.idempotencyKey}`
       : undefined;
-    if (idempotencyKey && this.idempotencyKeys.has(idempotencyKey)) {
-      return this.idempotencyKeys.get(idempotencyKey);
+    if (idempotencyKey) {
+      const existing = this.idempotencyKeys.get(idempotencyKey);
+      if (existing) {
+        return existing;
+      }
     }
 
     const record: UsageRecord = {

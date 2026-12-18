@@ -1,7 +1,8 @@
 import { Test, TestingModule } from "@nestjs/testing";
 import { InvitationController } from "./invitation.controller";
 import { InvitationService } from "./invitation.service";
-import { Role } from "../../common/guard/roles.enum";
+import { Role } from "src/common/guard/roles.enum";
+import { DistributedRateLimitGuard } from "src/rate-limiting/rate-limiting.guard";
 
 describe("InvitationController", () => {
   let controller: InvitationController;
@@ -21,7 +22,10 @@ describe("InvitationController", () => {
           useValue: mockInvitationService,
         },
       ],
-    }).compile();
+    })
+      .overrideGuard(DistributedRateLimitGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
 
     controller = module.get<InvitationController>(InvitationController);
   });
@@ -43,7 +47,11 @@ describe("InvitationController", () => {
 
       const result = await controller.create(dto, user);
       expect(result).toEqual({ id: "1" });
-      expect(mockInvitationService.create).toHaveBeenCalledWith(dto, user.id, user.role);
+      expect(mockInvitationService.create).toHaveBeenCalledWith(
+        dto,
+        user.id,
+        user.role,
+      );
     });
   });
 
@@ -64,7 +72,11 @@ describe("InvitationController", () => {
 
       const result = await controller.revoke("1", user);
       expect(result).toEqual({ id: "1" });
-      expect(mockInvitationService.revoke).toHaveBeenCalledWith("1", user.id, user.role);
+      expect(mockInvitationService.revoke).toHaveBeenCalledWith(
+        "1",
+        user.id,
+        user.role,
+      );
     });
   });
 });
