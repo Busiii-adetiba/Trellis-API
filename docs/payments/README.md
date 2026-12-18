@@ -24,7 +24,7 @@ src/payments/
 
 ## The contract
 
-Every processor implements [`IPaymentProcessor`](./interfaces/payment-processor.interface.ts):
+Every processor implements [`IPaymentProcessor`](../../src/payments/interfaces/payment-processor.interface.ts):
 
 | Method | Purpose |
 |---|---|
@@ -87,16 +87,16 @@ Unknown selector → `400`; disabled selector → `409 Conflict`.
    }
    ```
 
-2. **Register it as a provider** in [`payments.module.ts`](./payments.module.ts)
+2. **Register it as a provider** in [`payments.module.ts`](../../src/payments/payments.module.ts)
    (add `AcmeAdapter` to `providers`). The `@RegisterPaymentProcessor()` marker
    is discovered on `onModuleInit` and registered automatically — you do **not**
    touch the registry, factory, controller, or DTOs.
 
-3. **Add config** to [`src/config/env.validation.ts`](../config/env.validation.ts)
+3. **Add config** to [`src/config/env.validation.ts`](../../src/config/env.validation.ts)
    for any env your adapter reads (`@IsOptional() @IsString()`).
 
 4. **Add a contract case** in
-   [`adapters/__shared__/payment-processor.contract.spec.ts`](./adapters/__shared__/payment-processor.contract.spec.ts)
+   [`adapters/__shared__/payment-processor.contract.spec.ts`](../../src/payments/adapters/__shared__/payment-processor.contract.spec.ts)
    so the full lifecycle is verified against mocked clients.
 
 That's it — the endpoints below immediately work for `X-Payment-Processor: acme`.
@@ -207,10 +207,10 @@ GRANTFOX_API_KEY=...                   # sent as: Authorization: Bearer <key>
 
 ## Sandbox processor (contributor testing)
 
-[`SandboxPaymentAdapter`](../sandbox/adapters/sandbox-payment.adapter.ts)
+[`SandboxPaymentAdapter`](../../src/sandbox/adapters/sandbox-payment.adapter.ts)
 implements the same `IPaymentProcessor` contract with deterministic,
 credential-free responses served from
-[`src/sandbox/fixtures/sandbox.fixtures.ts`](../sandbox/fixtures/sandbox.fixtures.ts).
+[`src/sandbox/fixtures/sandbox.fixtures.ts`](../../src/sandbox/fixtures/sandbox.fixtures.ts).
 It is the payment seam of integration sandbox mode (issue #57).
 
 Unlike `StellarAdapter`/`GrantfoxAdapter` it is **not** tagged with
@@ -227,7 +227,7 @@ curl -X POST /api/v1/payments \
   -d '{"amount":"10","currency":"XLM","destination":"GBSANDBOX","idempotencyKey":"sandbox-1"}'
 ```
 
-See [`docs/SANDBOX_MODE.md`](../../docs/SANDBOX_MODE.md) for scenarios,
+See [`docs/SANDBOX_MODE.md`](../SANDBOX_MODE.md) for scenarios,
 configuration, determinism guarantees and limitations, and run
 `npm test -- src/sandbox` for its tests.
 
