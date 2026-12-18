@@ -19,7 +19,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version-file: ".nvmrc"
           cache: "npm"
 
       - name: Install dependencies
@@ -66,15 +66,73 @@ jobs:
           src/infrastructure/retry-scheduler/retry-scheduler.correlation.spec.ts
           src/infrastructure/webhooks/services/webhook-delivery.correlation.spec.ts
 
-      # Runs the full suite and prints the coverage summary against the
-      # coverageThreshold floors in jest.config.js. Report-only for now: some
-      # suites already fail on main, so this step does not fail the build.
-      - name: Test coverage summary
-        continue-on-error: true
+      # Runs the full test suite and enforces the coverageThreshold floors in
+      # jest.config.js (blocking; issue #660).
+      - name: Run full test suite with coverage
         run: npm run test:cov -- --coverageReporters=text-summary
 
       - name: Build project
         run: npm run build
+
+  lint-and-format:
+    name: ESLint and Prettier checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Blocking check for TypeScript files added or modified in pull requests
+      # so new lint or formatting regressions cannot be merged.
+      - name: Check ESLint and Prettier on changed TypeScript files
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! git rev-parse --verify --quiet "origin/${GITHUB_BASE_REF}" >/dev/null; then
+            git fetch --no-tags origin "${GITHUB_BASE_REF}"
+          fi
+          FILES=()
+          while IFS= read -r -d '' file; do
+            FILES+=("$file")
+          done < <(git diff --name-only -z --diff-filter=ACMR "origin/${GITHUB_BASE_REF}...HEAD" -- ':(glob)src/**/*.ts' ':(glob)test/**/*.ts')
+
+          if [ "${#FILES[@]}" -eq 0 ]; then
+            echo "No TypeScript files changed in this pull request."
+            exit 0
+          fi
+
+          echo "Checking ${#FILES[@]} changed TypeScript file(s) with ESLint and Prettier..."
+          STATUS=0
+          npx eslint -- "${FILES[@]}" || STATUS=1
+          npx prettier --check -- "${FILES[@]}" || STATUS=1
+          exit "$STATUS"
+
+      # Tracks @typescript-eslint/no-explicit-any and @typescript-eslint/no-unused-vars
+      # warning counts against the ratchet ceilings (issue #662).
+      - name: Track ESLint warning ratchet
+        run: npm run lint:warnings
+
+      # Full-repository ESLint and Prettier checks. Report-only for now while
+      # the pre-existing backlog on main is burned down; remove
+      # `continue-on-error: true` once the repository is clean to make
+      # full-repo checks blocking as well.
+      - name: Run ESLint (full repository)
+        continue-on-error: true
+        run: npm run lint
+
+      - name: Check Prettier formatting (full repository)
+        continue-on-error: true
+        run: npm run format:check
 
   openapi-drift:
     name: Check OpenAPI contract drift
@@ -95,7 +153,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version-file: ".nvmrc"
           cache: "npm"
 
       - name: Install dependencies
@@ -129,7 +187,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version-file: ".nvmrc"
           cache: "npm"
 
       - name: Install dependencies

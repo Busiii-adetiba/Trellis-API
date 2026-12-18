@@ -23,13 +23,13 @@ import type Redis from "ioredis";
 import { QUOTA_BUDGET_REDIS } from "./quota-budget.constants";
 
 export type ResourceKey =
-  | "ai:tokens"       // OpenAI / Grok / Llama token spend (per 1k tokens = 1 unit)
-  | "oracle:submit"   // on-chain oracle payload submission
-  | "storage:upload"  // file upload (per MB = 1 unit)
-  | "compute:job"     // background compute job submission
-  | "search:query"     // Elasticsearch heavy query
+  | "ai:tokens" // OpenAI / Grok / Llama token spend (per 1k tokens = 1 unit)
+  | "oracle:submit" // on-chain oracle payload submission
+  | "storage:upload" // file upload (per MB = 1 unit)
+  | "compute:job" // background compute job submission
+  | "search:query" // Elasticsearch heavy query
   | "portfolio:backtest" // backtesting job
-  | string;           // allow extension via string literal union
+  | string; // allow extension via string literal union
 
 export interface QuotaPolicy {
   resource: ResourceKey;
@@ -68,7 +68,7 @@ export interface UsageSummaryEntry {
 export const DEFAULT_QUOTA_POLICIES: QuotaPolicy[] = [
   {
     resource: "ai:tokens",
-    limit: 500,         // 500k tokens / hour
+    limit: 500, // 500k tokens / hour
     windowMs: 3_300_000,
     description: "AI token usage (per 1,000 tokens = 1 unit)",
   },
@@ -80,7 +80,7 @@ export const DEFAULT_QUOTA_POLICIES: QuotaPolicy[] = [
   },
   {
     resource: "storage:upload",
-    limit: 500,         // 500 MB / hour
+    limit: 500, // 500 MB / hour
     windowMs: 3_300_000,
     description: "File upload quota (per MB = 1 unit)",
   },
@@ -119,14 +119,19 @@ export class QuotaBudgetService {
   private readonly logger = new Logger(QuotaBudgetService.name);
   private readonly policies = new Map<ResourceKey, QuotaPolicy>();
   /** In-memory fallback when Redis is unavailable */
-  private readonly memStore = new Map<string, { total: number; resetAt: number }>();
+  private readonly memStore = new Map<
+    string,
+    { total: number; resetAt: number }
+  >();
   private lastMemCleanup = Date.now();
   /** Tier limits map (tier name -> monthly call limit) */
   private readonly tierLimits: Record<string, number>;
 
   constructor(
     private readonly config: ConfigService,
-    @Optional() @Inject(QUOTA_BUDGET_REDIS) private readonly redis: Redis | null,
+    @Optional()
+    @Inject(QUOTA_BUDGET_REDIS)
+    private readonly redis: Redis | null,
   ) {
     for (const policy of DEFAULT_QUOTA_POLICIES) {
       this.policies.set(policy.resource, policy);
@@ -225,7 +230,10 @@ export class QuotaBudgetService {
   /**
    * Check current usage without consuming (dry-run).
    */
-  async peek(resource: ResourceKey, actor: string): Promise<QuotaConsumeResult> {
+  async peek(
+    resource: ResourceKey,
+    actor: string,
+  ): Promise<QuotaConsumeResult> {
     const policy = this.policies.get(resource);
     if (!policy) {
       return {
@@ -304,14 +312,17 @@ export class QuotaBudgetService {
         }
         return entries.sort((a, b) => b.total - a.total);
       } catch (err) {
-        this.logger.warn({ err }, "Redis usage summary failed, using memory store");
+        this.logger.warn(
+          { err },
+          "Redis usage summary failed, using memory store",
+        );
       }
     }
 
     // Memory fallback
     const now = Date.now();
     return [...this.memStore.entries()]
-      .filter(([i, v]) => k.endsWith(`:${resource}`) && v.resetAt > now)
+      .filter(([k, v]) => k.endsWith(`:${resource}`) && v.resetAt > now)
       .map(([k, v]) => {
         const actor = k.replace(`:${resource}`, "");
         return {
@@ -389,9 +400,7 @@ export class QuotaBudgetService {
     const key = this.buildMonthlyKey(apiKey);
     const resetAt = this.getMonthEnd();
     const total = await this.getRawValue(key);
-    const remaining = isFinite(limit)
-      ? Math.max(0, limit - total)
-      : Infinity;
+    const remaining = isFinite(limit) ? Math.max(0, limit - total) : Infinity;
     const exceeded = isFinite(limit) ? total > limit : false;
 
     return { total, limit, remaining, resetAt, exceeded };
@@ -407,7 +416,10 @@ export class QuotaBudgetService {
         await this.redis.del(key);
         return;
       } catch (err) {
-        this.logger.warn({ err }, "Redis monthly reset failed, falling back to memory");
+        this.logger.warn(
+          { err },
+          "Redis monthly reset failed, falling back to memory",
+        );
       }
     }
     this.memStore.delete(key);
@@ -428,7 +440,9 @@ export class QuotaBudgetService {
    * the first day of the next month).
    */
   getMonthEnd(date = new Date()): Date {
-    return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1, 0, 0, 0, 0));
+    return new Date(
+      Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1, 0, 0, 0, 0),
+    );
   }
 
   // ------------------------------------------------------------------
@@ -451,7 +465,10 @@ export class QuotaBudgetService {
       try {
         return await this.redisIncrement(key, cost, windowMs);
       } catch (err) {
-        this.logger.warn({ err }, "Redis quota increment failed, falling back to memory");
+        this.logger.warn(
+          { err },
+          "Redis quota increment failed, falling back to memory",
+        );
       }
     }
 
@@ -468,13 +485,17 @@ export class QuotaBudgetService {
     cost: number,
     resetAt: Date,
   ): Promise<number> {
-    const ttlSec = Math.max(1, Math.ceil((resetAt.getTime() - Date.now()) / 1000));
+    const ttlSec = Math.max(
+      1,
+      Math.ceil((resetAt.getTime() - Date.now()) / 1000),
+    );
 
     if (this.redis) {
       try {
         const pipeline = this.redis.pipeline();
         pipeline.incrby(this.redisKey(key), cost);
-        pipeline.ptl();i
+        pipeline.ptl();
+        i;
         const results = (await pipeline.exec()) as [
           [null, number],
           [null, number],
@@ -486,7 +507,10 @@ export class QuotaBudgetService {
         }
         return total;
       } catch (err) {
-        this.logger.warn({ err }, "Redis monthly increment failed, falling back to memory");
+        this.logger.warn(
+          { err },
+          "Redis monthly increment failed, falling back to memory",
+        );
       }
     }
 
@@ -500,7 +524,10 @@ export class QuotaBudgetService {
         const raw = await this.redis.get(this.redisKey(key));
         return raw ? parseInt(raw, 10) : 0;
       } catch (err) {
-        this.logger.warn({ err }, "Redis monthly read failed, falling back to memory");
+        this.logger.warn(
+          { err },
+          "Redis monthly read failed, falling back to memory",
+        );
       }
     }
     const entry = this.memStore.get(key);
@@ -533,8 +560,7 @@ export class QuotaBudgetService {
       await this.redis!.expire(key, windowSec);
     }
 
-    const resetAt =
-      pttl > 0 ? Date.now() + pttl : Date.now() + windowMs;
+    const resetAt = pttl > 0 ? Date.now() + pttl : Date.now() + windowMs;
 
     return { total: total ?? cost, resetAt };
   }
