@@ -8,6 +8,7 @@ import {
   RebalanceTrigger,
   RebalanceStatus,
 } from "../entities/rebalancing-event.entity";
+import { TargetAllocationVersion } from "../entities/target-allocation.entity";
 import { Portfolio } from "../entities/portfolio.entity";
 import { PortfolioAsset } from "../entities/portfolio-asset.entity";
 import { PortfolioService } from "./portfolio.service";
@@ -29,6 +30,8 @@ export class RebalancingService {
     private portfolioRepository: Repository<Portfolio>,
     @InjectRepository(PortfolioAsset)
     private portfolioAssetRepository: Repository<PortfolioAsset>,
+    @InjectRepository(TargetAllocationVersion)
+    private targetAllocationVersionRepository: Repository<TargetAllocationVersion>,
     private portfolioService: PortfolioService,
     private tradingService: TradingTransactionService,
     private auditLogService: AuditLogService,
@@ -493,6 +496,13 @@ export class RebalancingService {
     }
 
     return shouldRebalance;
+  }
+
+  getTargetAllocationHistory(portfolioId: string) {
+    return this.targetAllocationVersionRepository.find({
+      where: { portfolioId },
+      order: { version: "DESC" },
+    });
   }
 
   private frequencyToDays(

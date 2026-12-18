@@ -10,6 +10,7 @@ import { AuditModule } from "src/infrastructure/audit/audit.module";
 // Entities
 import { Portfolio } from "./entities/portfolio.entity";
 import { PortfolioAsset } from "./entities/portfolio-asset.entity";
+import { TargetAllocationVersion } from "./entities/target-allocation.entity";
 import { Transaction } from "./entities/transaction.entity";
 import { RiskProfile } from "./entities/risk-profile.entity";
 import { OptimizationHistory } from "./entities/optimization-history.entity";
@@ -39,6 +40,7 @@ import { PortfolioOwnerGuard } from "./guards/portfolio-owner.guard";
     TypeOrmModule.forFeature([
       Portfolio,
       PortfolioAsset,
+      TargetAllocationVersion,
       Transaction,
       RiskProfile,
       OptimizationHistory,
