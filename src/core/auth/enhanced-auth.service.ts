@@ -286,8 +286,12 @@ export class EnhancedAuthService {
       issuer: "trellis",
     });
 
+    if (!secret.otpauth_url) {
+      throw new BadRequestException("Failed to generate TOTP provisioning URI");
+    }
+
     // Generate QR code
-    const qrCodeUrl = await qrcode.toDataURL(secret.otpauth_url);
+    const qrCodeUrl: string = await qrcode.toDataURL(secret.otpauth_url);
 
     // Generate backup codes — only the hashes are persisted; the plaintext set
     // is returned to the user exactly once and can never be recovered after.
