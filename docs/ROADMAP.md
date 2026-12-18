@@ -80,7 +80,7 @@ We envision Trellis as the standard off-chain infrastructure for blockchain-base
 
 ## How to Contribute
 
-We welcome contributions to any part of our roadmap! Check out our [CONTRIBUTING.md](CONTRIBUTING.md) to get started. If you're interested in working on a specific feature, reach out to the maintainers to discuss implementation details.
+We welcome contributions to any part of our roadmap! Check out our [CONTRIBUTING.md](../CONTRIBUTING.md) to get started. If you're interested in working on a specific feature, reach out to the maintainers to discuss implementation details.
 
 ## Progress Tracking
 

@@ -18,7 +18,7 @@ fixes land on `main` only.
 
 Trellis API is **pre-release (v0.1.0) and not deployed to production**. By
 default it connects to the Stellar **testnet**
-(`https://horizon-testnet.stellar.org`). Per the [roadmap](ROADMAP.md), a first
+(`https://horizon-testnet.stellar.org`). Per the [roadmap](docs/ROADMAP.md), a first
 production deployment is planned for v0.3.0 and mainnet for v1.0.0. Reports are
 still very welcome: anything found now is fixed before a production launch.
 

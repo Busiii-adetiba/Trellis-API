@@ -93,8 +93,17 @@ npm run start:dev
 # Run tests
 npm run test
 
-# Run linting
+# Check linting (non-mutating; exits non-zero on violations)
 npm run lint
+
+# Auto-fix fixable lint violations
+npm run lint:fix
+
+# Check code formatting (Prettier)
+npm run format:check
+
+# Auto-format code (Prettier)
+npm run format
 ```
 
 ### Sandbox Mode (no credentials required)
@@ -260,7 +269,7 @@ Example: `feat: add new wallet authentication provider`
 
 ### TypeScript Styleguide
 
-- Follow the existing ESLint configuration
+- Follow the existing ESLint and Prettier configurations (`npm run lint` and `npm run format:check` before opening a PR; use `npm run lint:fix` and `npm run format` to auto-fix)
 - Use TypeScript types for all functions and variables
 - Write comprehensive JSDoc comments for public APIs
 - Keep functions small and focused
