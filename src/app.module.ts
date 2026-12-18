@@ -25,7 +25,6 @@ import { PortfolioModule as TargetAllocationModule } from "./portfolio/portfolio
 // Modules – core
 import { AuthModule } from "./core/auth/auth.module";
 import { UserModule } from "./core/user/user.module";
-import { ProfileModule } from "./core/profile/profile.module";
 import { InvitationModule } from "./core/invitation/invitation.module";
 import { OwnershipTransferModule } from "./core/ownership/ownership-transfer.module";
 import { OwnershipTransfer } from "./core/ownership/entities/ownership-transfer.entity";
@@ -271,7 +270,6 @@ import { DomainModulesModule } from "./domains/domain-modules.module";
     /* Domain modules own their feature imports and TypeORM registrations. */
     AuthModule,
     UserModule,
-    ProfileModule,
     InvitationModule,
     OwnershipTransferModule,
     AuditModule,
