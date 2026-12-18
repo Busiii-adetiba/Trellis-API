@@ -128,9 +128,16 @@ See examples for complete integration patterns.
    npm install
 
 3. Configure environment
-   Copy `.env.example` → `.env` and populate provider keys, wallet credentials, DB connection, and runtime flags.
+   Copy `.env.example` → `.env` and populate provider keys, wallet credentials, DB connection, and runtime flags. This is the single environment template for local and production deployments. Optional settings are grouped and commented; uncomment only those you use. For production, set `NODE_ENV=production`, use managed service URLs, and supply unique secrets through your deployment secret manager. Run `npm run env:check` to verify that application settings remain documented.
 
    **⚠️ SECURITY:** Never commit `.env` files. Use `.env.example` for templates only.
+
+   Docker Compose can also start without `.env`. Its PostgreSQL user, password,
+   database, and API URL share local development defaults. Existing PostgreSQL
+   volumes keep their original users and databases; update the variables or
+   recreate a disposable local volume when switching defaults. The production
+   image is available with the `production` Compose profile and requires real
+   deployment credentials.
 
 4. Run locally (development)
    npm run start:dev
