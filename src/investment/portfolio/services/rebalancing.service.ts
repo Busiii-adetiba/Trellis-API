@@ -29,6 +29,8 @@ export class RebalancingService {
     @InjectRepository(Portfolio)
     private portfolioRepository: Repository<Portfolio>,
     @InjectRepository(PortfolioAsset)
+    @InjectRepository(TargetAllocationVersion)
+    private targetAllocationVersionRepository: Repository<TargetAllocationVersion>,
     private portfolioAssetRepository: Repository<PortfolioAsset>,
     @InjectRepository(TargetAllocationVersion)
     private targetAllocationVersionRepository: Repository<TargetAllocationVersion>,
@@ -440,6 +442,20 @@ export class RebalancingService {
     return this.rebalancingRepository.find({
       where: { portfolioId },
       order: { createdAt: "DESC" },
+      take: limit,
+    });
+  }
+
+  /**
+   * Get target allocation history
+   */
+  async getTargetAllocationHistory(
+    portfolioId: string,
+    limit: number = 10,
+  ): Promise<TargetAllocationVersion[]> {
+    return this.targetAllocationVersionRepository.find({
+      where: { portfolioId },
+      order: { version: "DESC" },
       take: limit,
     });
   }

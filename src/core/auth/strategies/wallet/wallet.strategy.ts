@@ -97,7 +97,7 @@ export class WalletStrategy implements AuthStrategy {
     // Issue JWT token with email and role if available
     const payload: AuthPayload = {
       address: recoveredAddress.toLowerCase(),
-      email: user?.emailVerified ? user.email : undefined,
+      email: user?.emailVerified ? (user.email ?? undefined) : undefined,
       role: user?.role || "user",
       tier: resolveRateLimitTierFromRole(user?.role),
       iat: Math.floor(Date.now() / 1000),
@@ -112,7 +112,7 @@ export class WalletStrategy implements AuthStrategy {
       token,
       user: {
         address: recoveredAddress.toLowerCase(),
-        email: user?.emailVerified ? user.email : undefined,
+        email: user?.emailVerified ? (user.email ?? undefined) : undefined,
         role: user?.role || "user",
         tier: resolveRateLimitTierFromRole(user?.role),
         type: "wallet",
