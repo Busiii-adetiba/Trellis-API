@@ -8,6 +8,7 @@ import {
   RebalanceTrigger,
   RebalanceStatus,
 } from "../entities/rebalancing-event.entity";
+import { TargetAllocationVersion } from "../entities/target-allocation.entity";
 import { Portfolio } from "../entities/portfolio.entity";
 import { PortfolioAsset } from "../entities/portfolio-asset.entity";
 import { PortfolioService } from "./portfolio.service";
@@ -28,6 +29,8 @@ export class RebalancingService {
     @InjectRepository(Portfolio)
     private portfolioRepository: Repository<Portfolio>,
     @InjectRepository(PortfolioAsset)
+    @InjectRepository(TargetAllocationVersion)
+    private targetAllocationVersionRepository: Repository<TargetAllocationVersion>,
     private portfolioAssetRepository: Repository<PortfolioAsset>,
     private portfolioService: PortfolioService,
     private tradingService: TradingTransactionService,
@@ -437,6 +440,20 @@ export class RebalancingService {
     return this.rebalancingRepository.find({
       where: { portfolioId },
       order: { createdAt: "DESC" },
+      take: limit,
+    });
+  }
+
+  /**
+   * Get target allocation history
+   */
+  async getTargetAllocationHistory(
+    portfolioId: string,
+    limit: number = 10,
+  ): Promise<TargetAllocationVersion[]> {
+    return this.targetAllocationVersionRepository.find({
+      where: { portfolioId },
+      order: { version: "DESC" },
       take: limit,
     });
   }
