@@ -39,6 +39,7 @@
     "sandbox:demo": "ts-node -r tsconfig-paths/register scripts/sandbox-demo.ts",
     "security:audit": "npm audit --audit-level=moderate",
     "security:audit:fix": "npm audit fix",
+    "env:check": "node scripts/check-env-template.js",
     "security:generate-secrets": "./scripts/generate-secrets.sh",
     "security:check": "npm run security:audit && npm run lint && npm run test:kyc-guard-scan && npm run test:threat-model",
     "build:prod": "nest build --webpack",

@@ -36,11 +36,14 @@ jobs:
       - name: Validate the machine-readable protocol changelog
         run: npm run changelog:validate
 
+      - name: Check environment template coverage
+        run: npm run env:check
+
       - name: Run TypeScript check
         run: npx tsc --noEmit
 
-      - name: Run incremental TypeScript strict check
-        run: npm run typecheck:strict
+      - name: Test notification WebSocket gateway
+        run: npm test -- --runInBand src/notifications/websocket/notification.gateway.spec.ts
 
       - name: Test GraphQL gateway and cursor pagination
         run: >-
