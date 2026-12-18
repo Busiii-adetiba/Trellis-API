@@ -13,6 +13,7 @@ import { EventEmitterModule } from "@nestjs/event-emitter";
 import { validate } from "class-validator";
 import { plainToInstance } from "class-transformer";
 import { EnvironmentVariables } from "./config/env.validation";
+import { createRuntimeTypeOrmOptions } from "./config/typeorm.config";
 
 import { AppController } from "./app.controller";
 import { AppService } from "./app.service";
@@ -249,44 +250,18 @@ import { DomainModulesModule } from "./domains/domain-modules.module";
       },
     }),
 
-    // ✅ ONLY ONE TypeORM CONFIG (Async)
+    // ✅ ONLY ONE TypeORM CONFIG (Async) — shared with src/config/typeorm.config.ts
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: (configService: ConfigService) => {
-        const isProduction = configService.get("NODE_ENV") === "production";
-
-        if (isProduction && !configService.get("DATABASE_URL")) {
-          throw new Error("DATABASE_URL must be set in production");
-        }
-
-        // Use DATABASE_URL from environment if available, otherwise fall back to individual settings
-        const databaseUrl = configService.get<string>("DATABASE_URL");
-        return {
-          type: "postgres",
-          url: databaseUrl, // TypeORM can directly parse the DATABASE_URL string
-          host: "localhost",
-          port: 5432,
-          username: "postgres",
-          password: configService.get<string>("DATABASE_PASSWORD"),
-          database: "swaptrade",
-          autoLoadEntities: true,
+      useFactory: (configService: ConfigService) =>
+        createRuntimeTypeOrmOptions(configService, {
           // Issue #141: the soft-delete cascade subscriber has to be listed
           // here for TypeORM to register it. It ships with an empty target
           // list, so registering it changes nothing until cascade targets are
           // declared deliberately.
           subscribers: [SoftDeleteCascadeSubscriber],
-          synchronize: true,
-          logging: true,
-          ssl: isProduction ? { rejectUnauthorized: false } : false,
-          extra: {
-            max: 20,
-            idleTimeoutMillis: 30000,
-            connectionTimeoutMillis: 5000,
-          },
-          migrationsRun: false,
-        };
-      },
+        }),
     }),
 
     TargetAllocationModule,
