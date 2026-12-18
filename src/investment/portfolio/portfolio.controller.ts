@@ -309,6 +309,13 @@ export class PortfolioController {
     return this.rebalancingService.getRebalancingHistory(portfolioId, limit);
   }
 
+  @Get("portfolios/:portfolioId/allocations/history")
+  @ApiOperation({ summary: "Get target allocation history" })
+  @UseGuards(PortfolioOwnerGuard)
+  async getAllocationHistory(@Param("portfolioId") portfolioId: string) {
+    return this.rebalancingService.getTargetAllocationHistory(portfolioId);
+  }
+
   @Get("portfolios/:portfolioId/allocation-drift")
   @ApiOperation({
     summary: "Get current allocation drift from target",

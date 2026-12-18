@@ -32,6 +32,8 @@ export class RebalancingService {
     @InjectRepository(TargetAllocationVersion)
     private targetAllocationVersionRepository: Repository<TargetAllocationVersion>,
     private portfolioAssetRepository: Repository<PortfolioAsset>,
+    @InjectRepository(TargetAllocationVersion)
+    private targetAllocationVersionRepository: Repository<TargetAllocationVersion>,
     private portfolioService: PortfolioService,
     private tradingService: TradingTransactionService,
     private auditLogService: AuditLogService,
@@ -510,6 +512,13 @@ export class RebalancingService {
     }
 
     return shouldRebalance;
+  }
+
+  getTargetAllocationHistory(portfolioId: string) {
+    return this.targetAllocationVersionRepository.find({
+      where: { portfolioId },
+      order: { version: "DESC" },
+    });
   }
 
   private frequencyToDays(
