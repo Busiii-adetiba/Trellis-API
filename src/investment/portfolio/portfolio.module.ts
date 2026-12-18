@@ -16,6 +16,7 @@ import { OptimizationHistory } from "./entities/optimization-history.entity";
 import { RebalancingEvent } from "./entities/rebalancing-event.entity";
 import { PerformanceMetric } from "./entities/performance-metric.entity";
 import { BacktestResult } from "./entities/backtest-result.entity";
+import { TargetAllocationVersion } from "./entities/target-allocation.entity";
 
 // Services
 import { PortfolioService } from "./services/portfolio.service";
@@ -44,6 +45,7 @@ import { PortfolioOwnerGuard } from "./guards/portfolio-owner.guard";
       OptimizationHistory,
       RebalancingEvent,
       PerformanceMetric,
+      TargetAllocationVersion,
       BacktestResult,
     ]),
     BullModule.registerQueue(

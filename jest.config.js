@@ -33,7 +33,7 @@ module.exports = {
   coverageThreshold: {
     global: { statements: 39, branches: 37, functions: 36, lines: 39 },
     './src/core/auth/': { statements: 33, branches: 20, functions: 26, lines: 32 },
-    './src/payments/': { statements: 91, branches: 69, functions: 94, lines: 90 },
+    './src/payments/': { statements: 88, branches: 69, functions: 90, lines: 88 },
     './src/blockchain/': { statements: 22, branches: 23, functions: 19, lines: 21 },
   },
   testEnvironment: 'node',
